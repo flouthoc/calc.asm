@@ -3,6 +3,7 @@
 ;; ----------------- calc.asm - Minimal arithmetic calculator in x86 assembly -------------------
 section .data
 	FEW_ARGS: db "Too Few Arguments", 0xA
+	MUCH_ARGS: db "Too Much Arguments", 0xA
 	INVALID_OPERATOR: db "Invalid Operator", 0xA
 	INVALID_OPERAND: db "Invalid Operand", 0XA
 	BYTE_BUFFER: times 10 db 0 ;It's just a memory to size 10 , each slot holds the value 0
@@ -14,7 +15,8 @@ section .text
 _start:
 	pop rdx ;put argc in rdx from the stack, so we can check number of arguments
 	cmp rdx, 4 ;compare the number of arguments against 4
-	jne few_args ; if number of arguments is less than 4 (i.e. [program-name] <operator> <operand1> <operand2>) go to error block - prompt 'FEW_ARGS' and exit
+	jl few_args ; if number of arguments is less than 4 (i.e. [program-name] <operator> <operand1> <operand2>) go to error block - prompt 'FEW_ARGS' and exit
+	ja much_args ; if number of arguments is more than 4 (i.e. [program-name] <operator> <operand1> <operand2>) go to error block - prompt 'MUCH_ARGS' and exit
 	add rsp, 8 ; skip over argv[0], the programme name - rsp is now pointing at argv[1] (4 bytes + 4 bytes = 8)
 	pop rsi ;let's pop our first argument (i.e argv[1]) from argument stack which is our operand
 
@@ -112,6 +114,10 @@ print_result:
 ;As per convention error messages are printed to stderr(2)
 few_args:
 	mov rdi, FEW_ARGS
+	call print_error
+
+much_args:
+	mov rdi, MUCH_ARGS
 	call print_error
 
 invalid_operator:
